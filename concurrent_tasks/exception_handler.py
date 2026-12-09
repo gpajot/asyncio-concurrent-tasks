@@ -85,7 +85,7 @@ class LoopExceptionHandler:
                 future.result()
         except Exception as e:
             exc = e
-            logger.critical("caught exception:", exc_info=True)
+            logger.critical("caught exception:", exc_info=e)
         else:
             exc = context.get("exception")
             if not exc:

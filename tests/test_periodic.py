@@ -23,7 +23,7 @@ class Sleeper:
 class TestPeriodicTask:
     async def test_periodic(self):
         sleeper = Sleeper()
-        with PeriodicTask(0.05, sleeper.sleep, 0.04):
+        async with PeriodicTask(0.05, sleeper.sleep, 0.04):
             await asyncio.sleep(0.1)
 
         assert sleeper.slept == 0.08
@@ -32,7 +32,7 @@ class TestPeriodicTask:
 class TestOnTimePeriodicTask:
     async def test_single(self):
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) + timedelta(milliseconds=40),
         ):
@@ -42,7 +42,7 @@ class TestOnTimePeriodicTask:
 
     async def test_single_overdue(self):
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) - timedelta(milliseconds=40),
         ):
@@ -51,7 +51,7 @@ class TestOnTimePeriodicTask:
         assert sleeper.slept == 0
 
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) - timedelta(milliseconds=40),
             ignore_overdue=False,
@@ -62,7 +62,7 @@ class TestOnTimePeriodicTask:
 
     async def test_repeat(self):
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) + timedelta(milliseconds=130),
             interval=timedelta(milliseconds=50),
@@ -73,7 +73,7 @@ class TestOnTimePeriodicTask:
 
     async def test_repeat_overdue(self):
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) - timedelta(milliseconds=90),
             interval=timedelta(milliseconds=35),
@@ -84,7 +84,7 @@ class TestOnTimePeriodicTask:
         assert sleeper.slept == 0.08
 
         sleeper = Sleeper()
-        with OnTimePeriodicTask(
+        async with OnTimePeriodicTask(
             partial(sleeper.sleep, 0.04),
             datetime.now(UTC) - timedelta(milliseconds=90),
             interval=timedelta(milliseconds=35),

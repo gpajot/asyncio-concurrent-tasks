@@ -72,12 +72,12 @@ class RobustStream(asyncio.Protocol):
     async def __aenter__(self):
         self._closing = False
         self._closed.clear()
-        self._connect_task.create()
+        await self._connect_task.create()
         return self
 
     async def __aexit__(self, exc_type, exc_val, exc_tb) -> None:
         self._closing = True
-        self._connect_task.cancel()
+        await self._connect_task.cancel()
         if self._transport:
             self._transport.close()
             # Wait until `connection_lost` was called.
@@ -114,11 +114,11 @@ class RobustStream(asyncio.Protocol):
             try:
                 await asyncio.wait_for(self._connector(lambda: self), self._timeout)
                 break
-            except Exception:
+            except Exception as e:
                 logger.warning(
                     "%s: could not connect, retrying...",
                     self._name,
-                    exc_info=True,
+                    exc_info=e,
                 )
 
     def connection_made(self, transport: asyncio.BaseTransport) -> None:
@@ -136,7 +136,7 @@ class RobustStream(asyncio.Protocol):
         self._last_exc = exc
         self._connected.clear()
         self._transport = None
-        self._connect_task.cancel()
+        self._connect_task.cancel_sync()
         if self._closing:
             logger.debug("%s: disconnected", self._name)
             if reader := self._reader():
@@ -153,7 +153,7 @@ class RobustStream(asyncio.Protocol):
             # Attempt to reconnect.
             if reader := self._reader():
                 reader.clear_transport()
-            self._connect_task.create()
+            self._connect_task.create_sync()
 
     def data_received(self, data: bytes) -> None:
         if reader := self._reader():
